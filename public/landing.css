@@ -103,6 +103,17 @@ a {
   .nav-links a { font-size: 0.85rem; }
   .navbar { gap: 1rem; }
 }
+/* A Dashboard menüponttal a 769–1099 px közötti sávban még szűkebb: a logó mellett minden elférjen. */
+@media (min-width: 769px) and (max-width: 1099px) {
+  .navbar { padding-left: 3%; padding-right: 3%; }
+  .nav-links { gap: 0.7rem; }
+  .nav-links a { font-size: 0.8rem; }
+  .nav-links .btn-primary { padding: 0.7rem 1rem; }
+}
+/* Ez alatt nem fér el a Dashboard link a többi pont mellett, ezért itt elrejtjük (a /dashboard címen továbbra is elérhető). */
+@media (max-width: 989px) {
+  .nav-extra { display: none; }
+}
 
 .nav-links a::after {
   content: '';
