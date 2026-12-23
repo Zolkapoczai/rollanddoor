@@ -4,6 +4,7 @@ import { futtatCron } from "./cron";
 import { handleIgeny } from "./igeny";
 import { handleDashboard } from "./dashboard";
 import { handleRicsi } from "./ricsi";
+import { handleVicc, ipFeloldva } from "./vicc"; // IDEIGLENES VICC, élesítés előtt törölni
 import { hiba, withSecurity } from "./util";
 import { handleLeiratkozas, handleVevo } from "./vevo";
 
@@ -13,6 +14,7 @@ type Handler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Re
 const exact: Record<string, Handler> = {
   "/api/igeny": handleIgeny,
   "/api/bejovo-level": handleBejovo,
+  "/api/vicc": (request, env) => handleVicc(request, env), // IDEIGLENES VICC
 };
 
 // A HTML-vazak: a token az URL-ben titok, ezert a vazat mindig ugyanugy, tokenfuggetlenul szolgaljuk ki
@@ -57,6 +59,10 @@ export default {
     const { pathname } = new URL(request.url);
 
     try {
+      // IDEIGLENES VICC: a főoldal addig a „megtámadott” oldal, amíg erről az IP-ről nem jött helyes kód.
+      if ((pathname === "/" || pathname === "/index.html") && request.method === "GET" && !(await ipFeloldva(request, env))) {
+        return await shell(request, env, "/hack.html");
+      }
       const h = exact[pathname];
       if (h) return await h(request, env, ctx);
 

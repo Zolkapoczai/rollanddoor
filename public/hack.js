@@ -4,7 +4,6 @@
 
   var KOD = '1975';
   var NYITAS_MS = 22000;   // ennyi idő után jelenik meg a kódablak
-  var FLAG = 'rd_vicc';    // a localStorage-ban ezzel jegyezzük meg, hogy Ricsi már feloldotta
 
   var HIBAK = [
     'HIBÁS KÓD.',
@@ -232,16 +231,69 @@
     }
   }).catch(function () { /* nincs videó: marad a rajz */ });
 
+  /* Szintetizált gonosz kacagás: fűrészfogú "hang" két formáns-szűrőn (a-hang), lélegző zajjal az elején,
+     torzítással és kis teremhanggal. Egy "ha" 0,16 mp, a végén egy hosszú, vibrátós "haaa". */
+  var mester = null;
+  function mesterLanc(a) {
+    if (mester) { return mester; }
+    var be = a.createGain();
+    var tor = a.createWaveShaper();
+    var gorbe = new Float32Array(256);
+    for (var i = 0; i < 256; i++) { var x = (i / 128) - 1; gorbe[i] = Math.tanh(x * 3.2); }
+    tor.curve = gorbe;
+    var szuro = a.createBiquadFilter(); szuro.type = 'lowpass'; szuro.frequency.value = 3800;
+    var hossz = Math.floor(a.sampleRate * 1.4), ir = a.createBuffer(1, hossz, a.sampleRate), d = ir.getChannelData(0);
+    for (var k = 0; k < hossz; k++) { d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / hossz, 2.6); }
+    var terem = a.createConvolver(); terem.buffer = ir;
+    var szaraz = a.createGain(); szaraz.gain.value = 0.8;
+    var nedves = a.createGain(); nedves.gain.value = 0.35;
+    be.connect(tor); tor.connect(szuro); szuro.connect(szaraz); szuro.connect(terem); terem.connect(nedves);
+    szaraz.connect(a.destination); nedves.connect(a.destination);
+    mester = be;
+    return be;
+  }
+
+  function haSzotag(a, t0, f0, mp, hangero, vibrato) {
+    var ki = mesterLanc(a);
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * 1.18, t0);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.78, t0 + mp);
+    if (vibrato) {
+      var lfo = a.createOscillator(), lg = a.createGain();
+      lfo.frequency.value = 6.5; lg.gain.value = f0 * 0.05;
+      lfo.connect(lg); lg.connect(o.frequency); lfo.start(t0); lfo.stop(t0 + mp + 0.05);
+    }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(hangero, t0 + 0.035);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + mp);
+    [[760, 5, 1], [1180, 7, 0.55], [2600, 9, 0.2]].forEach(function (f) {
+      var bp = a.createBiquadFilter(), fg = a.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = f[0]; bp.Q.value = f[1]; fg.gain.value = f[2];
+      o.connect(bp); bp.connect(fg); fg.connect(g);
+    });
+    g.connect(ki);
+    o.start(t0); o.stop(t0 + mp + 0.05);
+    // "h": rövid, levegős zaj a szótag elején
+    var zaj = a.createBufferSource(), zb = a.createBuffer(1, Math.floor(a.sampleRate * 0.08), a.sampleRate), zd = zb.getChannelData(0);
+    for (var i = 0; i < zd.length; i++) { zd[i] = Math.random() * 2 - 1; }
+    zaj.buffer = zb;
+    var zf = a.createBiquadFilter(); zf.type = 'bandpass'; zf.frequency.value = 2200; zf.Q.value = 0.9;
+    var zg = a.createGain();
+    zg.gain.setValueAtTime(hangero * 0.5, t0 - 0.02 < a.currentTime ? a.currentTime : t0 - 0.02);
+    zg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
+    zaj.connect(zf); zf.connect(zg); zg.connect(ki);
+    zaj.start(Math.max(a.currentTime, t0 - 0.02));
+  }
+
   function nevet(rovid) {
-    if (vanVideo || !('speechSynthesis' in window)) { return; }
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(rovid ? 'Há há há' : 'Há há há há há há há há');
-      u.lang = 'hu-HU';
-      u.pitch = 0;
-      u.rate = 0.6;
-      window.speechSynthesis.speak(u);
-    } catch (_) { /* hang nélkül is jó */ }
+    if (vanVideo) { return; }
+    var a = hang();
+    if (!a) { return; }
+    var t = a.currentTime + 0.03;
+    var db = rovid ? 2 : 4;
+    for (var i = 0; i < db; i++) { haSzotag(a, t, 118 - i * 4, 0.17, 0.5 - i * 0.04, false); t += 0.25; }
+    haSzotag(a, t, 100, rovid ? 0.55 : 1.1, 0.6, true);
   }
 
   /* ---------- Képernyő: gépelés, sáv, visszaszámláló ---------- */
@@ -323,13 +375,20 @@
   });
 
   function siker() {
-    gyors = true;
-    csipp(523, 0.18, 'triangle', 0, 0.1); csipp(659, 0.18, 'triangle', 0.14, 0.1); csipp(784, 0.4, 'triangle', 0.28, 0.1);
-    msg.className = 'err ok';
-    msg.textContent = 'ACCESS GRANTED. Üdv újra, főnök.';
-    try { window.speechSynthesis.cancel(); } catch (_) { /* nem baj */ }
-    try { localStorage.setItem(FLAG, '1'); } catch (_) { /* privát mód: legközelebb újra előjön */ }
-    setTimeout(function () { location.replace('/?nohack'); }, 1800);
+    // A szerver jegyzi meg erről az IP-ről, hogy a kód helyes volt; csak utána jön be a valódi főoldal.
+    fetch('/api/vicc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kod: code.value }) })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('nem fogadta el'); }
+        gyors = true;
+        csipp(523, 0.18, 'triangle', 0, 0.1); csipp(659, 0.18, 'triangle', 0.14, 0.1); csipp(784, 0.4, 'triangle', 0.28, 0.1);
+        msg.className = 'err ok';
+        msg.textContent = 'ACCESS GRANTED. Üdv újra, főnök.';
+        setTimeout(function () { location.replace('/'); }, 1800);
+      })
+      .catch(function () {
+        msg.className = 'err';
+        msg.textContent = 'A szerver nem válaszol. Próbáld újra.';
+      });
   }
 
   /* ---------- Indítás: a gomb kell, hogy a böngésző engedje a hangot ---------- */
