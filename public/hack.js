@@ -3,7 +3,7 @@
   'use strict';
 
   var KOD = '1975';
-  var NYITAS_MS = 22000;   // ennyi idő után jelenik meg a kódablak
+  var NYITAS_MS = 8000;    // ennyi idő után jelenik meg a kódablak
 
   var HIBAK = [
     'HIBÁS KÓD.',
@@ -231,70 +231,8 @@
     }
   }).catch(function () { /* nincs videó: marad a rajz */ });
 
-  /* Szintetizált gonosz kacagás: fűrészfogú "hang" két formáns-szűrőn (a-hang), lélegző zajjal az elején,
-     torzítással és kis teremhanggal. Egy "ha" 0,16 mp, a végén egy hosszú, vibrátós "haaa". */
-  var mester = null;
-  function mesterLanc(a) {
-    if (mester) { return mester; }
-    var be = a.createGain();
-    var tor = a.createWaveShaper();
-    var gorbe = new Float32Array(256);
-    for (var i = 0; i < 256; i++) { var x = (i / 128) - 1; gorbe[i] = Math.tanh(x * 3.2); }
-    tor.curve = gorbe;
-    var szuro = a.createBiquadFilter(); szuro.type = 'lowpass'; szuro.frequency.value = 3800;
-    var hossz = Math.floor(a.sampleRate * 1.4), ir = a.createBuffer(1, hossz, a.sampleRate), d = ir.getChannelData(0);
-    for (var k = 0; k < hossz; k++) { d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / hossz, 2.6); }
-    var terem = a.createConvolver(); terem.buffer = ir;
-    var szaraz = a.createGain(); szaraz.gain.value = 0.8;
-    var nedves = a.createGain(); nedves.gain.value = 0.35;
-    be.connect(tor); tor.connect(szuro); szuro.connect(szaraz); szuro.connect(terem); terem.connect(nedves);
-    szaraz.connect(a.destination); nedves.connect(a.destination);
-    mester = be;
-    return be;
-  }
-
-  function haSzotag(a, t0, f0, mp, hangero, vibrato) {
-    var ki = mesterLanc(a);
-    var o = a.createOscillator(), g = a.createGain();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(f0 * 1.18, t0);
-    o.frequency.exponentialRampToValueAtTime(f0 * 0.78, t0 + mp);
-    if (vibrato) {
-      var lfo = a.createOscillator(), lg = a.createGain();
-      lfo.frequency.value = 6.5; lg.gain.value = f0 * 0.05;
-      lfo.connect(lg); lg.connect(o.frequency); lfo.start(t0); lfo.stop(t0 + mp + 0.05);
-    }
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(hangero, t0 + 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + mp);
-    [[760, 5, 1], [1180, 7, 0.55], [2600, 9, 0.2]].forEach(function (f) {
-      var bp = a.createBiquadFilter(), fg = a.createGain();
-      bp.type = 'bandpass'; bp.frequency.value = f[0]; bp.Q.value = f[1]; fg.gain.value = f[2];
-      o.connect(bp); bp.connect(fg); fg.connect(g);
-    });
-    g.connect(ki);
-    o.start(t0); o.stop(t0 + mp + 0.05);
-    // "h": rövid, levegős zaj a szótag elején
-    var zaj = a.createBufferSource(), zb = a.createBuffer(1, Math.floor(a.sampleRate * 0.08), a.sampleRate), zd = zb.getChannelData(0);
-    for (var i = 0; i < zd.length; i++) { zd[i] = Math.random() * 2 - 1; }
-    zaj.buffer = zb;
-    var zf = a.createBiquadFilter(); zf.type = 'bandpass'; zf.frequency.value = 2200; zf.Q.value = 0.9;
-    var zg = a.createGain();
-    zg.gain.setValueAtTime(hangero * 0.5, t0 - 0.02 < a.currentTime ? a.currentTime : t0 - 0.02);
-    zg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
-    zaj.connect(zf); zf.connect(zg); zg.connect(ki);
-    zaj.start(Math.max(a.currentTime, t0 - 0.02));
-  }
-
-  function nevet(rovid) {
-    if (vanVideo) { return; }
-    var a = hang();
-    if (!a) { return; }
-    var t = a.currentTime + 0.03;
-    var db = rovid ? 2 : 4;
-    for (var i = 0; i < db; i++) { haSzotag(a, t, 118 - i * 4, 0.17, 0.5 - i * 0.04, false); t += 0.25; }
-    haSzotag(a, t, 100, rovid ? 0.55 : 1.1, 0.6, true);
-  }
+  // A kacagás hangja kikerült (nem volt jó), a hívások maradtak, hogy ne kelljen mindenhol átírni.
+  function nevet() { /* nincs hang */ }
 
   /* ---------- Képernyő: gépelés, sáv, visszaszámláló ---------- */
   async function gepel() {
@@ -349,6 +287,7 @@
   var box = $('codebox'), code = $('code'), msg = $('codemsg'), probalkozas = 0;
 
   function kodablakNyit() {
+    if (!box.hidden) { return; }
     $('screen').inert = true;
     box.hidden = false;
     code.focus();
@@ -392,18 +331,16 @@
   }
 
   /* ---------- Indítás: a gomb kell, hogy a böngésző engedje a hangot ---------- */
-  $('enter').addEventListener('click', async function () {
+  $('codebtn').addEventListener('click', kodablakNyit);
+
+  $('enter').addEventListener('click', function () {
     $('gate').hidden = true;
     $('screen').hidden = false;
+    // Először a kódablak ütemezése: ha bármelyik animáció hibázik, a kód beírása akkor is megjelenik.
+    setTimeout(kodablakNyit, calm ? 2500 : NYITAS_MS);
     $('figure').classList.add('on');
-    esoInditas();
-    hang();
-    if (!calm) { nevetesKitores(); szemInditas(); if (window.innerWidth >= 700) { popupInditas(); } }
-    if (vanVideo) { vid.play().catch(function () { vid.muted = true; vid.play(); }); } else { nevet(false); }
-    gepel();
-    sav();
-    visszaszamlal();
-    await sleep(calm ? 2500 : NYITAS_MS);
-    kodablakNyit();
+    [esoInditas, hang, function () { if (!calm) { nevetesKitores(); szemInditas(); if (window.innerWidth >= 700) { popupInditas(); } } },
+      function () { if (vanVideo) { vid.play().catch(function () { vid.muted = true; vid.play(); }); } },
+      gepel, sav, visszaszamlal].forEach(function (f) { try { f(); } catch (_) { /* egy hibás effekt ne vigye el a többit */ } });
   });
 })();
