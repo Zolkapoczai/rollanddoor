@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Roll'n'Door – HACKED</title>
+  <!-- IDEIGLENES VICC (Ricsinek). Élesítés előtt kivenni: lásd docs/ATADAS.md. -->
+  <link rel="stylesheet" href="hack.css">
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+
+  <pre class="hex hex-l" id="hexl" aria-hidden="true"></pre>
+  <pre class="hex hex-r" id="hexr" aria-hidden="true"></pre>
+
+  <div class="figure" id="figure" aria-hidden="true">
+    <!-- Ha van public/video/anon.mp4, a hack.js ezt használja a rajz helyett (hanggal együtt). -->
+    <video id="vid" loop playsinline preload="none" hidden></video>
+    <svg id="mask" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="faceG" cx="50%" cy="38%" r="70%">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#e4e4e4"/><stop offset="1" stop-color="#a9a9a9"/>
+        </radialGradient>
+        <linearGradient id="hoodG" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#0b0b0b"/><stop offset="1" stop-color="#010101"/>
+        </linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g id="fig">
+        <g id="shoulders">
+          <path d="M0 520V440C30 392 110 368 200 376C290 368 370 392 400 440V520Z" fill="#060606" stroke="#00ff41" stroke-opacity=".35" stroke-width="2"/>
+          <path d="M150 372L200 452L250 372L226 366L200 400L174 366Z" fill="#e8e8e8"/>
+          <path d="M200 404L214 418L208 470L200 482L192 470L186 418Z" fill="#6b0000"/>
+          <path d="M120 392L172 520M280 392L228 520" stroke="#00ff41" stroke-opacity=".25" stroke-width="2"/>
+        </g>
+        <g id="head">
+          <path class="hood" d="M200 8C92 8 50 112 58 236C63 306 44 352 22 404C70 392 120 388 150 372L250 372C280 388 330 392 378 404C356 352 337 306 342 236C350 112 308 8 200 8Z" fill="url(#hoodG)" stroke="#00ff41" stroke-opacity=".5" stroke-width="2.5"/>
+          <path d="M96 70C80 150 84 250 70 330M304 70C320 150 316 250 330 330M140 24C112 90 104 150 100 220M260 24C288 90 296 150 300 220" stroke="#00ff41" stroke-opacity=".12" stroke-width="2" fill="none"/>
+          <rect x="176" y="328" width="48" height="52" fill="#0a0a0a"/>
+          <path d="M200 52C138 52 104 104 104 184C104 248 128 298 160 332C176 349 190 356 200 356C210 356 224 349 240 332C272 298 296 248 296 184C296 104 262 52 200 52Z" fill="url(#faceG)" stroke="#8d8d8d" stroke-width="2"/>
+          <path d="M124 214C130 252 150 286 176 318" stroke="#9a9a9a" stroke-opacity=".5" stroke-width="3" fill="none"/>
+          <path d="M276 214C270 252 250 286 224 318" stroke="#9a9a9a" stroke-opacity=".5" stroke-width="3" fill="none"/>
+          <ellipse class="cheek" cx="146" cy="244" rx="26" ry="15" fill="#e48e8e" opacity=".55"/>
+          <ellipse class="cheek" cx="254" cy="244" rx="26" ry="15" fill="#e48e8e" opacity=".55"/>
+          <path class="brow" d="M124 154C146 128 176 126 192 150" stroke="#161616" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path class="brow" d="M208 150C224 126 254 128 276 154" stroke="#161616" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M126 180C148 166 176 168 192 186C174 196 148 196 126 180Z" fill="#101010"/>
+          <path d="M208 186C224 168 252 166 274 180C252 196 226 196 208 186Z" fill="#101010"/>
+          <g class="eyes"><g class="pupil"><circle class="blink" cx="160" cy="182" r="4.5" fill="#00ff41" filter="url(#glow)"/></g><g class="pupil"><circle class="blink" cx="240" cy="182" r="4.5" fill="#00ff41" filter="url(#glow)"/></g></g>
+          <path d="M200 188C197 214 190 236 186 248C195 255 205 255 214 248C210 236 203 214 200 188Z" fill="none" stroke="#a5a5a5" stroke-width="2.5"/>
+          <path id="stache" d="M200 270C180 254 146 252 120 274C114 280 124 284 132 279C152 266 178 270 200 280C222 270 248 266 268 279C276 284 286 280 280 274C254 252 220 254 200 270Z" fill="#101010"/>
+          <path d="M200 318L200 346" stroke="#101010" stroke-width="6" stroke-linecap="round"/>
+          <path d="M132 292C168 326 232 326 268 292" stroke="#101010" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <g id="jaw"><path d="M138 294C172 340 228 340 262 294C228 306 172 306 138 294Z" fill="#350000" stroke="#101010" stroke-width="3" stroke-linejoin="round"/><path d="M158 300C185 312 215 312 242 300L238 310C214 320 186 320 162 310Z" fill="#f2f2f2"/><path d="M172 318C188 330 212 330 228 318C216 312 184 312 172 318Z" fill="#c4505a"/></g>
+        </g>
+      </g>
+      <use href="#fig" class="ghost red"/>
+      <use href="#fig" class="ghost cyan"/>
+    </svg>
+  </div>
+
+  <div id="pops" class="pops" aria-hidden="true"></div>
+  <div id="has" class="has" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
+  <div class="vig" aria-hidden="true"></div>
+  <div class="band" aria-hidden="true"></div>
+
+  <main>
+    <section id="gate" class="panel gate">
+      <p class="small">Biztonsági riasztás</p>
+      <button type="button" id="enter" class="btn">[ BELÉPÉS ]</button>
+    </section>
+
+    <section id="screen" class="panel" hidden>
+      <h1 class="title" data-text="AZ OLDALT ELFOGLALTUK">AZ OLDALT ELFOGLALTUK</h1>
+      <p class="sub">rollndoor.hu &middot; Anonymous Magyarország</p>
+      <pre id="term" class="term" aria-hidden="true"></pre>
+      <div class="bar" aria-hidden="true"><span id="barfill"></span><b id="barnum">0%</b></div>
+      <p class="demand">Fizess <strong>10&nbsp;000 EUR</strong>-t, és visszaadjuk az irányítást az oldal felett. Ha nem, minden ajtó örökre <em>befelé</em> nyílik.</p>
+      <p id="timer" class="timer" aria-hidden="true">72:00:00</p>
+      <div class="actions"><button type="button" id="pay" class="btn">Fizetés</button></div>
+      <p id="paymsg" class="err" role="status"></p>
+    </section>
+
+    <div id="codebox" class="panel codebox" role="dialog" aria-modal="true" aria-labelledby="cb-title" hidden>
+      <h2 id="cb-title">Add meg a feloldó kódot</h2>
+      <form id="codeform" autocomplete="off">
+        <input id="code" type="text" inputmode="numeric" maxlength="4" aria-label="Feloldó kód" placeholder="____">
+        <button type="submit" class="btn">Feloldás</button>
+      </form>
+      <p id="codemsg" class="err" role="alert"></p>
+      <p id="tries" class="small"></p>
+    </div>
+  </main>
+
+  <script src="hack.js"></script>
+</body>
+</html>

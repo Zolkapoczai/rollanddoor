@@ -1,0 +1,132 @@
+/* IDEIGLENES VICC (Ricsinek): élesítés előtt a hack.html, hack.css, hack.js és az index.html elején lévő átirányítás törlendő. */
+:root { --g: #00ff41; --r: #ff2a2a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; color: var(--g); font-family: "Courier New", ui-monospace, Menlo, monospace; }
+body { overflow: hidden; }
+[hidden] { display: none !important; }
+
+#rain { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+.figure { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 2s; pointer-events: none; }
+.figure.on { opacity: 0.55; }
+.figure svg { height: min(92vh, 900px); width: auto; max-width: 100%; }
+.figure video { width: 100%; height: 100%; object-fit: cover; }
+
+main { position: relative; height: 100%; overflow-y: auto; display: grid; place-items: center; padding: 16px; }
+.panel { width: 100%; max-width: 760px; padding: 20px; background: rgba(0, 0, 0, 0.58); border: 1px solid var(--g); box-shadow: 0 0 26px rgba(0, 255, 65, 0.35); }
+.gate { max-width: 420px; text-align: center; display: grid; gap: 18px; }
+.small { color: #7dff9b; font-size: 0.9rem; }
+
+.title { font-size: clamp(1.5rem, 6.2vw, 3.1rem); letter-spacing: 0.06em; line-height: 1.15; text-shadow: 3px 0 var(--r), -3px 0 #0ff; animation: glitch 2.6s steps(1) infinite; }
+@keyframes glitch { 0% { text-shadow: 3px 0 var(--r), -3px 0 #0ff; } 50% { text-shadow: -3px 0 var(--r), 3px 0 #0ff; } }
+.sub { margin: 6px 0 14px; color: #7dff9b; }
+.term { min-height: 9.5em; font: inherit; font-size: clamp(0.8rem, 2.6vw, 1rem); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bar { position: relative; height: 22px; margin: 12px 0; border: 1px solid var(--g); }
+.bar span { display: block; height: 100%; width: 0; background: var(--g); }
+.bar b { position: absolute; inset: 0; display: grid; place-items: center; color: #000; mix-blend-mode: difference; font-size: 0.85rem; }
+.demand { margin: 10px 0; font-size: clamp(1rem, 3.4vw, 1.3rem); color: #eaffee; }
+.demand strong { color: var(--r); }
+.timer { text-align: center; color: var(--r); font-size: clamp(1.8rem, 8vw, 3rem); letter-spacing: 0.1em; margin: 6px 0 14px; }
+.actions { text-align: center; }
+
+.btn { min-height: 48px; padding: 10px 24px; background: transparent; color: var(--g); border: 2px solid var(--g); font: inherit; font-size: 1.05rem; cursor: pointer; }
+.btn:hover { background: var(--g); color: #000; }
+.btn:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.err { color: var(--r); min-height: 3.2em; margin-top: 10px; }
+.ok { color: var(--g); }
+
+.codebox { position: fixed; z-index: 5; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(92vw, 460px); text-align: center; background: rgba(0, 0, 0, 0.92); border-color: var(--r); box-shadow: 0 0 40px rgba(255, 42, 42, 0.45); }
+.codebox h2 { font-size: 1.25rem; margin-bottom: 14px; color: #eaffee; }
+.codebox form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.codebox input { width: 8ch; min-height: 48px; text-align: center; font: inherit; font-size: 1.6rem; letter-spacing: 0.3em; color: var(--g); background: #000; border: 2px solid var(--g); }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(calc(-50% - 10px), -50%); } 75% { transform: translate(calc(-50% + 10px), -50%); } }
+
+/* Az alak: lélegzik, a feje billeg, a válla ugrál, az álla nyílik-csukódik. A .burst alatt (4 mp-enként 1,8 mp) kitör a nevetés. */
+.figure svg { filter: drop-shadow(0 0 18px rgba(0, 255, 65, 0.35)); animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+#head, #shoulders, #jaw { transform-box: fill-box; }
+#head { transform-origin: 50% 90%; animation: rock 1.4s ease-in-out infinite; }
+#shoulders { transform-origin: 50% 100%; animation: shrug 1.4s ease-in-out infinite; }
+#jaw { transform-origin: 50% 0%; animation: mouth 1.4s ease-in-out infinite; }
+.burst #head { animation: rock-fast 0.5s ease-in-out infinite; }
+.burst #shoulders { animation: shrug-fast 0.5s ease-in-out infinite; }
+.burst #jaw { animation: mouth-fast 0.5s ease-in-out infinite; }
+@keyframes rock { 0%, 100% { transform: rotate(-1.5deg) translateY(0); } 50% { transform: rotate(1.8deg) translateY(-5px); } }
+@keyframes rock-fast { 0%, 100% { transform: rotate(-3deg) translateY(2px); } 50% { transform: rotate(3deg) translateY(-12px); } }
+@keyframes shrug { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes shrug-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(13px); } }
+@keyframes mouth { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(0.9); } }
+@keyframes mouth-fast { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1.9); } }
+.eyes { animation: eyeglow 2.4s ease-in-out infinite; }
+@keyframes eyeglow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* Szellemképek: ritkán, rövid időre csúsznak félre (vörös és ciánkék). Nem villognak gyorsan. */
+.ghost { opacity: 0; mix-blend-mode: screen; }
+.ghost.red { filter: sepia(1) saturate(9) hue-rotate(-50deg); animation: ghost-r 7s steps(1) infinite; }
+.ghost.cyan { filter: sepia(1) saturate(9) hue-rotate(110deg); animation: ghost-c 7s steps(1) infinite; }
+@keyframes ghost-r { 0%, 100% { opacity: 0; transform: translateX(0); } 82% { opacity: 0.55; transform: translateX(-14px); } 86% { opacity: 0.35; transform: translateX(8px); } 90% { opacity: 0; } }
+@keyframes ghost-c { 0%, 100% { opacity: 0; transform: translateX(0); } 83% { opacity: 0.5; transform: translateX(14px); } 87% { opacity: 0.3; transform: translateX(-8px); } 91% { opacity: 0; } }
+
+/* Háttérrétegek */
+.scan { position: fixed; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.22) 3px); }
+.vig { position: fixed; inset: 0; pointer-events: none; z-index: 3; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.75) 100%), radial-gradient(ellipse at center, rgba(255, 0, 0, 0) 55%, rgba(255, 30, 30, 0.35) 100%); animation: alarm 4s ease-in-out infinite; }
+@keyframes alarm { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.band { position: fixed; left: 0; right: 0; top: 0; height: 90px; pointer-events: none; z-index: 3; background: linear-gradient(to bottom, rgba(0, 255, 65, 0), rgba(0, 255, 65, 0.1), rgba(0, 255, 65, 0)); animation: sweep 6s linear infinite; }
+@keyframes sweep { from { transform: translateY(-100px); } to { transform: translateY(100vh); } }
+main { z-index: 4; }
+.hex { position: fixed; top: 0; bottom: 0; width: 17ch; overflow: hidden; margin: 0; color: rgba(0, 255, 65, 0.28); font-size: 12px; line-height: 1.5; white-space: pre; pointer-events: none; display: none; }
+.hex-l { left: 8px; } .hex-r { right: 8px; text-align: right; }
+.hex > span { display: block; animation: scrollhex 40s linear infinite; }
+.hex-r > span { animation-direction: reverse; }
+@keyframes scrollhex { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (min-width: 1000px) { .hex { display: block; } }
+
+/* Részletek: pislogás, szem-követés, a nevetésnél felszálló szemöldök, puffadó arc, remegő bajusz, lengő csuklya */
+.pupil { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform 0.35s ease-out; }
+.blink { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5.5s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
+.brow, .cheek, #stache { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.25s; }
+.burst .brow { transform: translateY(-7px) rotate(-3deg); }
+.burst .cheek { transform: scale(1.18); }
+.burst #stache { animation: stache 0.25s ease-in-out infinite; }
+@keyframes stache { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3px) rotate(1deg); } }
+.hood { transform-box: fill-box; transform-origin: 50% 0%; animation: sway 7s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: skewX(-0.8deg); } 50% { transform: skewX(0.8deg); } }
+.figure { transform: translate(var(--px, 0px), var(--py, 0px)); transition: opacity 2s, transform 0.4s ease-out; }
+.burst.figure svg { animation: breathe 6s ease-in-out infinite, quake 0.5s linear infinite; }
+@keyframes quake { 0%, 100% { translate: 0 0; } 25% { translate: 3px -2px; } 75% { translate: -3px 2px; } }
+
+/* Lebegő hamis értesítő-ablakok */
+.pops { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.pop { position: absolute; width: 210px; background: rgba(0, 0, 0, 0.82); border: 1px solid var(--r); box-shadow: 0 0 14px rgba(255, 42, 42, 0.45); font-size: 0.78rem; color: #ffd6d6; animation: popin 3.6s ease-in-out forwards; }
+.pop i { display: block; font-style: normal; padding: 3px 8px; background: var(--r); color: #000; font-weight: bold; }
+.pop span { display: block; padding: 8px; }
+@keyframes popin { 0% { opacity: 0; transform: scale(0.85); } 8%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+/* HA-felhők */
+.has { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.has span { position: absolute; color: var(--g); font-weight: bold; text-shadow: 0 0 12px var(--g); animation: haup 1.7s ease-out forwards; white-space: nowrap; }
+@keyframes haup { 0% { opacity: 0; transform: translateY(20px) scale(0.6) rotate(var(--rot, 0deg)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) scale(1.25) rotate(var(--rot, 0deg)); } }
+
+/* Panel részletek */
+.panel:not(.codebox) { animation: panelglow 3.2s ease-in-out infinite; }
+@keyframes panelglow { 0%, 100% { box-shadow: 0 0 18px rgba(0, 255, 65, 0.25); } 50% { box-shadow: 0 0 34px rgba(0, 255, 65, 0.55); } }
+.term::after { content: "\2588"; animation: cur 1s steps(1) infinite; }
+@keyframes cur { 50% { opacity: 0; } }
+.title { position: relative; }
+.title::before, .title::after { content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; opacity: 0; text-shadow: none; }
+.title::before { color: #0ff; animation: slice1 5s steps(1) infinite; }
+.title::after { color: var(--r); animation: slice2 5s steps(1) infinite; }
+@keyframes slice1 { 0%, 100% { opacity: 0; } 60% { opacity: 0.9; clip-path: inset(10% 0 60% 0); transform: translateX(-6px); } 64% { opacity: 0.9; clip-path: inset(55% 0 15% 0); transform: translateX(5px); } 68% { opacity: 0; } }
+@keyframes slice2 { 0%, 100% { opacity: 0; } 61% { opacity: 0.9; clip-path: inset(60% 0 10% 0); transform: translateX(6px); } 66% { opacity: 0.9; clip-path: inset(5% 0 70% 0); transform: translateX(-5px); } 70% { opacity: 0; } }
+.bar span { background: repeating-linear-gradient(45deg, var(--g) 0 10px, #0a9a2c 10px 20px); background-size: 28px 28px; animation: stripes 0.8s linear infinite; }
+@keyframes stripes { to { background-position: 28px 0; } }
+.timer { animation: timerpulse 1s ease-in-out infinite; }
+@keyframes timerpulse { 0%, 100% { text-shadow: 0 0 6px rgba(255, 42, 42, 0.5); } 50% { text-shadow: 0 0 22px rgba(255, 42, 42, 1); } }
+.timer small { font-size: 0.5em; opacity: 0.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .band, .ghost, .pops, .has { display: none; }
+}
